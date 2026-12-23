@@ -284,10 +284,11 @@ function drawNetwork(c,z,dim){
  for(const k of emph){c.globalAlpha=.75*dim;c.drawImage(lay[k],0,0)}
  c.globalAlpha=1;
 }
-let baseQueued=false;
+let baseQueued=false,baseAt=null;
 function queueBase(){if(!baseQueued){baseQueued=true;requestAnimationFrame(()=>{baseQueued=false;drawBase()})}}
 function drawBase(){
  const c=bc,m=MAPS[mapKey],z=zoom256();
+ baseAt={s:view.s,cx:view.cx,cy:view.cy};base.style.transform='';
  c.fillStyle='#0d0d0d';c.fillRect(0,0,base.width,base.height);
  drawTiles(c,m.base,m.max,mapKey==='mapbox'?.9:1,m.ts);
  if(!D)return;
@@ -352,7 +353,7 @@ stage.addEventListener('pointermove',e=>{
  if(!ptrs.has(e.pointerId))return;
  const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(e.clientX-prev[0])+Math.abs(e.clientY-prev[1]);
  if(ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt(d/pinch,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch=d;moved+=99}
- else{if(moved>=8)FOLLOW=false;view.cx-=(e.clientX-prev[0])/view.s;view.cy-=(e.clientY-prev[1])/view.s;queueBase()}
+ else{if(moved>=8)FOLLOW=false;view.cx-=(e.clientX-prev[0])/view.s;view.cy-=(e.clientY-prev[1])/view.s}
 });
 const up=e=>{const was=ptrs.size;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)stage.classList.remove('drag');
  if(was===1&&moved<8&&downAt&&e.type==='pointerup')tapAt(e.clientX,e.clientY)};
@@ -439,7 +440,14 @@ const TRAIL=8,tmp=[0,0];
 function draw(){
  ctx.clearRect(0,0,fx.width,fx.height);heads=[];
  if(!D)return;
- if(FOLLOW&&selW){view.cx=selW[0];view.cy=selW[1];queueBase()}
+ if(FOLLOW&&selW){view.cx=selW[0];view.cy=selW[1]}
+ // slide the finished base map with a CSS transform instead of redrawing it every frame;
+ // redraw only when the zoom changes or the map has slid a fifth of the screen
+ if(baseAt&&baseAt.s===view.s){
+  const dx=(baseAt.cx-view.cx)*view.s,dy=(baseAt.cy-view.cy)*view.s;
+  base.style.transform=`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`;
+  if(Math.hypot(dx,dy)>Math.min(W,H)*.2)queueBase();
+ }else queueBase();
  if(Math.abs(dotR()-R0)>.15)buildSprites();
  const step=speed/30,hi=bisect(starts,simT),lo=Math.max(0,bisect(starts,simT-maxDur));
  const paths=COL.map(()=>Array.from({length:TRAIL},()=>new Path2D())),dimPaths=new Path2D();
