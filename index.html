@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Transit Pulse Scotland</title>
+<meta name="description" content="Every scheduled bus, train, tram, Subway train and ferry in ten Scottish cities and towns, replayed through a day.">
+<meta property="og:title" content="Transit Pulse Scotland">
+<meta property="og:description" content="Every scheduled bus, train, tram, Subway train and ferry in ten Scottish cities and towns, replayed through a day.">
+<meta property="og:image" content="https://kem0sab3.github.io/transit-pulse-scotland/preview.png">
+<meta property="og:url" content="https://kem0sab3.github.io/transit-pulse-scotland/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -23,7 +29,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 h1{margin:0;font-size:clamp(28px,4.2vw,48px);font-weight:700;letter-spacing:-.01em;line-height:1.05}
 .sub{margin-top:4px;font-size:clamp(13px,1.5vw,17px);color:var(--dim);max-width:44ch}
 #clock{margin-top:8px;font-size:clamp(30px,4vw,44px);font-weight:500;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:10px}
-#now{pointer-events:auto;font-size:12px;padding:4px 10px;min-height:30px;text-shadow:none;background:var(--panel)}
+#now,.hbtn{pointer-events:auto;font-size:12px;padding:4px 10px;min-height:30px;text-shadow:none;background:var(--panel)}
 #count{font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
 .chips{display:flex;gap:4px;margin-top:8px;pointer-events:auto;text-shadow:none;overflow-x:auto;scrollbar-width:none;max-width:min(560px,100%)}
 .chips::-webkit-scrollbar{display:none}
@@ -46,7 +52,22 @@ h1{margin:0;font-size:clamp(28px,4.2vw,48px);font-weight:700;letter-spacing:-.01
 #tok{display:none;margin-top:6px;gap:4px}
 #tok.show{display:flex}
 #card{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 128px);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:none;gap:10px;align-items:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);max-width:calc(100vw - 28px);z-index:3}
-#card.show{display:flex}
+#card.show{display:flex;flex-direction:column;align-items:stretch;width:min(420px,calc(100vw - 28px))}
+#card .top{display:flex;gap:10px;align-items:center}
+#card #cardx{margin-left:auto}
+#cardnext{font-size:13px}
+#cardnext b{color:var(--accent)}
+#card .btns{display:flex;gap:6px;flex-wrap:wrap}
+#cardlist{display:none;max-height:38vh;overflow:auto;font-size:13px;border-top:1px solid var(--line);padding-top:6px}
+#cardlist.show{display:block}
+.st{display:flex;gap:10px;padding:2px 0}.st i{font-style:normal;color:var(--dim);width:40px;flex:none;font-variant-numeric:tabular-nums}.st.past{opacity:.42}.st.next{font-weight:700;color:var(--accent)}.st.next i{color:var(--accent)}
+.tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.tg span{padding:1px 6px;border:1px solid var(--line);border-radius:6px;font-variant-numeric:tabular-nums}.tg span.past{opacity:.38}.tg span.me{background:var(--accent);color:#111;border-color:var(--accent)}
+#stats{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 28px));max-height:min(80vh,680px);overflow:auto;background:rgba(13,13,13,.94);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:none;z-index:6;font-size:14px}
+#stats.show{display:block}
+#stats .sh{display:flex;align-items:center;justify-content:space-between;font-size:18px;margin-bottom:6px}
+#stats h3{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;margin:14px 0 6px;font-weight:500}
+#stats .big{font-size:15px;line-height:1.5}#stats .big b{font-size:22px}
+.br{display:grid;grid-template-columns:minmax(0,7.5em) 1fr auto;gap:8px;align-items:center;margin:3px 0}.br span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.br em{font-style:normal;color:var(--dim);font-variant-numeric:tabular-nums;font-size:13px}.br div{height:10px;border-radius:5px;min-width:2px}
 #card .rt{font-size:22px;font-weight:700;min-width:40px;text-align:center;padding:2px 8px;border-radius:8px;color:#0d0d0d}
 #card .tx{font-size:14px;line-height:1.35;min-width:0}
 #card .tx b{display:block;font-size:15px}
@@ -68,7 +89,7 @@ button.on{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.4)}
 #filterpill{display:none;pointer-events:auto;align-self:flex-start;background:var(--accent);color:#111;border:0;font-weight:700;font-size:13px;padding:6px 12px;min-height:34px;border-radius:999px}
 #filterpill.show{display:inline-block}
 body.reel #legend{top:auto;right:auto;left:14px;bottom:40px;display:block!important;font-size:15px;max-width:none}body.reel #lgbtn,body.reel #find,body.reel #mapsec,body.reel #legend .t{display:none!important}body.reel #legend #lgbody{display:block!important}
-body.reel #ctl,body.reel #cities,body.reel #now,body.reel #card,body.reel #loading{display:none!important}
+body.reel #ctl,body.reel #cities,body.reel #statsbtn,body.reel #stats,body.preview #count,body.reel #now,body.reel #card,body.reel #loading{display:none!important}
 body.reel h1{font-size:44px}body.reel #clk{font-size:56px}body.reel .sub{display:block;font-size:15px}
 body.reel #credit{left:8px;right:8px;max-width:none;text-align:center;font-size:9px;bottom:10px}
 #credit{position:absolute;right:6px;bottom:2px;font-size:10px;color:#777;text-align:right;max-width:70vw;background:rgba(0,0,0,.5);padding:1px 4px;border-radius:3px}
@@ -80,7 +101,8 @@ body.reel #credit{left:8px;right:8px;max-width:none;text-align:center;font-size:
  #spd{display:inline-block}
  #slider{min-width:56px}
  .row{gap:7px}
- #card{bottom:calc(var(--ctlh,190px) + 8px);left:14px;right:auto;transform:none;max-width:calc(100vw - 120px)}
+ #card{bottom:calc(var(--ctlh,190px) + 8px);left:14px;right:14px;transform:none}
+ #card.show{width:auto}
  .seg button{padding:5px 6px}
  #credit{left:6px;right:6px;bottom:max(2px,env(safe-area-inset-bottom));max-width:none;font-size:9px;text-align:center}
  #ctl{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 22px)}
@@ -93,7 +115,7 @@ body.reel #credit{left:8px;right:8px;max-width:none;text-align:center;font-size:
 <div id="head">
  <h1 id="city">Glasgow</h1>
  <div class="sub" id="subtitle"></div>
- <div id="clock"><span id="clk">08:00</span><button id="now" title="Jump to the current time">Now</button></div>
+ <div id="clock"><span id="clk">08:00</span><button id="now" title="Jump to the current time">Now</button><button id="statsbtn" class="hbtn">Stats</button></div>
  <div id="count"></div>
  <div class="chips" id="cities" role="group" aria-label="City"></div>
 </div>
@@ -110,7 +132,13 @@ body.reel #credit{left:8px;right:8px;max-width:none;text-align:center;font-size:
   </div>
  </div>
 </div>
-<div id="card" role="dialog" aria-live="polite"><div class="rt" id="cardrt"></div><div class="tx" id="cardtx"></div><button id="cardonly">Only this route</button><button id="cardx" aria-label="Close">✕</button></div>
+<div id="card" role="dialog" aria-live="polite">
+ <div class="top"><div class="rt" id="cardrt"></div><div class="tx" id="cardtx"></div><button id="cardx" aria-label="Close">✕</button></div>
+ <div id="cardnext"></div>
+ <div class="btns"><button id="cardstops">Stops</button><button id="cardtimes">Times</button><button id="cardonly">Only this route</button></div>
+ <div id="cardlist"></div>
+</div>
+<div id="stats" role="dialog" aria-label="Stats"><div class="sh"><b id="sttitle">Stats</b><button id="stx" aria-label="Close">✕</button></div><div id="stbody"></div></div>
 <div id="ctl">
  <button id="filterpill"></button>
  <div class="bar">
@@ -131,7 +159,7 @@ body.reel #credit{left:8px;right:8px;max-width:none;text-align:center;font-size:
 {
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CITIES={glasgow:'Glasgow',edinburgh:'Edinburgh',dundee:'Dundee',aberdeen:'Aberdeen',inverness:'Inverness',perth:'Perth'};
+const CITIES={glasgow:'Glasgow',edinburgh:'Edinburgh',dundee:'Dundee',aberdeen:'Aberdeen',inverness:'Inverness',perth:'Perth',stirling:'Stirling',falkirk:'Falkirk',ayr:'Ayr',kilmarnock:'Kilmarnock'};
 const DAYS={wk:'Weekday',sat:'Saturday',sun:'Sunday'};
 const R=6378137,WORLD=2*Math.PI*R;
 const MX=lon=>R*lon*Math.PI/180,MY=lat=>-R*Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));
@@ -151,7 +179,7 @@ function decode(d){
  D=d;KX=111320*Math.cos(d.lat0*Math.PI/180);COL=d.colours;maxDur=0;STR=d.stride||4;
  shapes=d.shapes.map(f=>geo(f,d));
  NET=(d.net||[]).map(a=>Object.assign(geo(a.slice(3),d),{c:a[0]}));
- pats=d.patterns.map(([s,c,e,ds])=>({s,c,e,ds:Int32Array.from(ds)}));
+ pats=d.patterns.map(([s,c,e,ds,st])=>({s,c,e,ds:Int32Array.from(ds),st:st?Int32Array.from(st):null}));
  profs=d.profiles.map(p=>Int32Array.from(p));
  T=Int32Array.from(d.trips);const n=T.length/STR;starts=new Int32Array(n);ends=new Int32Array(n);
  for(let i=0;i<n;i++){const p=profs[T[STR*i+2]];starts[i]=T[STR*i];ends[i]=starts[i]+p[p.length-1];maxDur=Math.max(maxDur,p[p.length-1])}
@@ -335,15 +363,42 @@ function tapAt(x,y){
  for(let h=0;h<heads.length;h+=5){const d=(heads[h]-px)**2+(heads[h+1]-py)**2;if(d<bd){bd=d;best=heads[h+4]}}
  SEL=best;showCard();
 }
+const hm=t=>fmt(t);
+function stopsOf(i){const pat=pats[T[STR*i+1]],prof=profs[T[STR*i+2]],st=starts[i],out=[];if(!pat.st)return out;
+ for(let k=0;k<pat.st.length;k++){const si=pat.st[k];if(si<0)continue;if(out.length&&out[out.length-1].si===si)continue;out.push({si,t:st+prof[k]})}return out}
+const modeOf=c=>c===2?'Train':c===1?'Subway':c===3?'Tram':c===4?'Ferry':'Bus';
+let LISTMODE=null;
+function nextText(){
+ if(SEL<0||!D)return;const L=stopsOf(SEL),el=$('cardnext');
+ if(!L.length){el.textContent='';return}
+ const n=L.find(x=>x.t>simT);
+ if(simT<L[0].t)el.innerHTML=`Starts <b>${hm(L[0].t)}</b> at ${esc(D.stops[L[0].si][0])}`;
+ else if(!n)el.innerHTML=`Arrived at ${esc(D.stops[L[L.length-1].si][0])}`;
+ else el.innerHTML=`Next stop <b>${esc(D.stops[n.si][0])}</b> · ${hm(n.t)}`;
+ if(LISTMODE==='stops')renderList();
+}
+function renderList(){
+ const box=$('cardlist');if(!LISTMODE||SEL<0){box.classList.remove('show');return}
+ box.classList.add('show');
+ if(LISTMODE==='stops'){const L=stopsOf(SEL),n=L.findIndex(x=>x.t>simT);
+  box.innerHTML=L.map((x,k)=>`<div class="st${n>=0&&k<n||n<0?' past':''}${k===n?' next':''}"><i>${hm(x.t)}</i><span>${esc(D.stops[x.si][0])}</span></div>`).join('')||'No stop list for this trip.';
+  const nx=box.querySelector('.next');if(nx&&!box.dataset.scrolled){nx.scrollIntoView({block:'center'});box.dataset.scrolled='1'}}
+ else{const me=SEL,nm=T[STR*me+3],hs=T[STR*me+4],op=T[STR*me+5],js=[];
+  for(let j=0;j<T.length/STR;j++)if(T[STR*j+3]===nm&&T[STR*j+4]===hs&&T[STR*j+5]===op)js.push(j);
+  const first=stopsOf(me)[0],rows=js.map(j=>{const L=stopsOf(j);return{j,t:L.length?L[0].t:starts[j]}}).sort((a,b)=>a.t-b.t);
+  box.innerHTML=`<div>${rows.length} journeys today${first?' from '+esc(D.stops[first.si][0]):''}</div><div class="tg">`+rows.map(r=>`<span class="${r.j===me?'me':r.t<simT?'past':''}">${hm(r.t)}</span>`).join('')+'</div>'}
+}
 function showCard(){
- const card=$('card');if(SEL<0||!D){card.classList.remove('show');return}
- const i=SEL,pat=pats[T[STR*i+1]],nm=D.names[T[STR*i+3]]||'',hs=D.heads?D.heads[T[STR*i+4]]:'',op=D.ops?D.ops[T[STR*i+5]]:'';
- const mode=pat.c===2?'Train':pat.c===1?'Subway':pat.c===3?'Tram':'Bus';
+ const card=$('card');if(SEL<0||!D){card.classList.remove('show');LISTMODE=null;renderList();return}
+ const i=SEL,pat=pats[T[STR*i+1]],nm=D.names[T[STR*i+3]]||'',hs=D.heads?D.heads[T[STR*i+4]]:'',op=D.ops?D.ops[T[STR*i+5]]:'',mode=modeOf(pat.c);
  $('cardrt').textContent=nm&&!/^Subway/.test(nm)?nm:mode;$('cardrt').style.background=COL[pat.c];
  $('cardtx').innerHTML=`<b>${esc(op||mode)}</b><span>${hs?'to '+esc(hs):esc(mode)}</span>`;
- $('cardonly').style.display=nm?'':'none';card.classList.add('show');
+ $('cardonly').style.display=nm?'':'none';$('cardstops').style.display=pat.st?'':'none';
+ card.classList.add('show');delete $('cardlist').dataset.scrolled;nextText();renderList();
 }
 $('cardx').onclick=()=>{SEL=-1;showCard()};
+$('cardstops').onclick=()=>{LISTMODE=LISTMODE==='stops'?null:'stops';delete $('cardlist').dataset.scrolled;renderList()};
+$('cardtimes').onclick=()=>{LISTMODE=LISTMODE==='times'?null:'times';renderList()};
 $('cardonly').onclick=()=>{if(SEL>=0)setFilter(D.names[T[STR*SEL+3]])};
 
 /* ------------------------------------------------ playback, day graph */
@@ -407,13 +462,36 @@ function draw(){
   else if(simT>ends[SEL]||simT<starts[SEL]){$('cardtx').querySelector('span').textContent='Not running now'}}
  $('count').textContent=`${live.toLocaleString('en-GB')} vehicles running`;
 }
+let lastCard=0;
 function tick(now){
  const dt=Math.min(.1,(now-last)/1000);last=now;
  if(playing&&D){simT+=dt*speed;if(simT>D.t1)simT=D.t0;slider.value=Math.round(simT)}
  $('clk').textContent=fmt(simT);
  draw();drawPulse();
+ if(SEL>=0&&now-lastCard>400){lastCard=now;nextText()}
  requestAnimationFrame(tick);
 }
+
+/* ------------------------------------------------ stats */
+let SUMMARY=null;
+async function getSummary(){if(SUMMARY)return SUMMARY;const el=document.getElementById('d-summary');
+ if(el){const bin=Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0));SUMMARY=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).json()}
+ else{const r=await fetch('data/summary.json');SUMMARY=await r.json()}return SUMMARY}
+function bars(rows,fmtv){const mx=Math.max(1,...rows.map(r=>r[1]));
+ return rows.map(([l,v,c])=>`<div class="br"><span>${esc(l)}</span><div style="width:${(v/mx*100).toFixed(1)}%;background:${esc(c)}"></div><em>${fmtv(v)}</em></div>`).join('')}
+async function openStats(){
+ const S=(await getSummary())[CITY];if(!S)return;const d=S.days[DAY]||S.days.wk,n=v=>v.toLocaleString('en-GB');
+ $('sttitle').textContent=CITIES[CITY]+' · '+DAYS[DAY];
+ const tot=d.groups.reduce((a,g)=>a+g[1],0);
+ $('stbody').innerHTML=`<div class="big">At its busiest <b>${n(d.peak)}</b> vehicles at ${fmt(d.peakT)}<br><b>${n(d.trips)}</b> journeys in the day</div>`+
+  `<h3>Busiest bus routes</h3>`+bars(d.top,v=>n(v)+' trips')+
+  `<h3>Who runs them</h3>`+bars(d.groups,v=>Math.round(v/tot*100)+'%')+
+  `<h3>Mon–Fri vs Saturday vs Sunday</h3>`+bars(['wk','sat','sun'].filter(k=>S.days[k]).map(k=>[DAYS[k],S.days[k].trips,k===DAY?'#FFD800':'#8C96A8']),v=>n(v)+' trips')+
+  `<div style="color:var(--dim);font-size:12px;margin-top:10px">Counts are scheduled journeys that run inside the map area.</div>`;
+ $('stats').classList.add('show');
+}
+$('statsbtn').onclick=()=>openStats().catch(()=>{});
+$('stx').onclick=()=>$('stats').classList.remove('show');
 
 /* ------------------------------------------------ cities, days, now */
 let CITY='glasgow',DAY='wk';const store={};let seq=0;
@@ -435,6 +513,7 @@ async function openCity(city,day,keepView){
   $('modes').innerHTML=(d.legend||[]).map(([n,c])=>`<div class="r"><span class="dot" style="background:${esc(c)};color:${esc(c)}"></span>${esc(n)}</div>`).join('');
   $('routes').innerHTML=[...new Set(d.names.filter(n=>n&&!/^Subway|^Tram$/.test(n)))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true})).map(n=>`<option value="${esc(n)}">`).join('');
   pulseImg=null;if(changedCity&&!keepView)fit();drawBase();ld.style.display='none';
+  if($('stats').classList.contains('show'))openStats().catch(()=>{});
   try{history.replaceState(null,'','#'+city+(day==='wk'?'':'-'+day))}catch(e){}
  }catch(err){delete store[city+'-'+day];ld.textContent='Could not load the timetable.'}
 }
@@ -444,6 +523,8 @@ $('now').onclick=()=>{const n=nowInfo();simT=n.t;openCity(CITY,n.day,true)};
 addEventListener('hashchange',()=>{const[c,d]=location.hash.slice(1).split('-');if(CITIES[c]&&(c!==CITY||(d||'wk')!==DAY))openCity(c,d||"wk")});
 resize();addEventListener('resize',resize);
 {const[c,d]=location.hash.slice(1).split('-');const n=nowInfo();simT=n.t;openCity(CITIES[c]?c:'glasgow',d||n.day)}
+if(Q.get('preview')){document.body.classList.add('reel','preview');setPlaying(false);mapKey='none';
+ window.__reel={zoom(f){view.s*=f;drawBase()},ready:()=>!!D&&$('loading').style.display==='none',set(t,sp){speed=sp||speed;simT=t;slider.value=t;$('clk').textContent=fmt(simT);$('city').textContent='Transit Pulse Scotland';$('subtitle').textContent='Every scheduled bus, train, tram, Subway train and ferry in ten Scottish cities and towns';draw()}};}
 if(Q.get('reel')){document.body.classList.add('reel');setPlaying(false);mapKey='none';
  window.__reel={zoom(f){view.s*=f;drawBase()},ready:()=>!!D&&$('loading').style.display==='none',set(t,sp){speed=sp||speed;simT=t;slider.value=t;$('clk').textContent=fmt(simT);draw()}};}
 requestAnimationFrame(tick);
