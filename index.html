@@ -352,16 +352,18 @@ stage.addEventListener('pointermove',e=>{
  if(!ptrs.has(e.pointerId))return;
  const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(e.clientX-prev[0])+Math.abs(e.clientY-prev[1]);
  if(ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt(d/pinch,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch=d;moved+=99}
- else{view.cx-=(e.clientX-prev[0])/view.s;view.cy-=(e.clientY-prev[1])/view.s;queueBase()}
+ else{if(moved>=8)FOLLOW=false;view.cx-=(e.clientX-prev[0])/view.s;view.cy-=(e.clientY-prev[1])/view.s;queueBase()}
 });
 const up=e=>{const was=ptrs.size;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)stage.classList.remove('drag');
  if(was===1&&moved<8&&downAt&&e.type==='pointerup')tapAt(e.clientX,e.clientY)};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
-let heads=[],SEL=-1;
+let heads=[],SEL=-1,FOLLOW=false,selW=null;
 function tapAt(x,y){
  let best=-1,bd=(22*dpr)**2;const px=x*dpr,py=y*dpr;
  for(let h=0;h<heads.length;h+=5){const d=(heads[h]-px)**2+(heads[h+1]-py)**2;if(d<bd){bd=d;best=heads[h+4]}}
- SEL=best;showCard();
+ SEL=best;FOLLOW=best>=0;selW=null;
+ if(FOLLOW){const z=256*2**13/WORLD;if(view.s<z)view.s=z;queueBase()}
+ showCard();
 }
 const hm=t=>fmt(t);
 function stopsOf(i){const pat=pats[T[STR*i+1]],prof=profs[T[STR*i+2]],st=starts[i],out=[];if(!pat.st)return out;
@@ -396,7 +398,7 @@ function showCard(){
  $('cardonly').style.display=nm?'':'none';$('cardstops').style.display=pat.st?'':'none';
  card.classList.add('show');delete $('cardlist').dataset.scrolled;nextText();renderList();
 }
-$('cardx').onclick=()=>{SEL=-1;showCard()};
+$('cardx').onclick=()=>{SEL=-1;FOLLOW=false;selW=null;showCard()};
 $('cardstops').onclick=()=>{LISTMODE=LISTMODE==='stops'?null:'stops';delete $('cardlist').dataset.scrolled;renderList()};
 $('cardtimes').onclick=()=>{LISTMODE=LISTMODE==='times'?null:'times';renderList()};
 $('cardonly').onclick=()=>{if(SEL>=0)setFilter(D.names[T[STR*SEL+3]])};
@@ -437,6 +439,7 @@ const TRAIL=8,tmp=[0,0];
 function draw(){
  ctx.clearRect(0,0,fx.width,fx.height);heads=[];
  if(!D)return;
+ if(FOLLOW&&selW){view.cx=selW[0];view.cy=selW[1];queueBase()}
  if(Math.abs(dotR()-R0)>.15)buildSprites();
  const step=speed/30,hi=bisect(starts,simT),lo=Math.max(0,bisect(starts,simT-maxDur));
  const paths=COL.map(()=>Array.from({length:TRAIL},()=>new Path2D())),dimPaths=new Path2D();
@@ -447,7 +450,7 @@ function draw(){
   if(!pos(pat,prof,e,tmp))continue;
   live++;
   let px=SX(tmp[0]),py=SY(tmp[1]);
-  if(i===SEL)selXY=[px,py];
+  if(i===SEL){selXY=[px,py];selW=[tmp[0],tmp[1]]}
   if(px<-40||py<-40||px>fx.width+40||py>fx.height+40)continue;
   const off=FILTER&&D.names[T[STR*i+3]]!==FILTER;
   heads.push(px,py,pat.c,off?-1:pat.e,i);
@@ -507,7 +510,7 @@ async function openCity(city,day,keepView){
  try{
   const key=city+'-'+day,d=await(store[key]||(store[key]=getData(key)));
   if(my!==seq)return;
-  decode(d);SEL=-1;showCard();if(FILTER&&!D.names.includes(FILTER))setFilter(null);
+  decode(d);SEL=-1;FOLLOW=false;selW=null;showCard();if(FILTER&&!D.names.includes(FILTER))setFilter(null);
   slider.min=d.t0;slider.max=d.t1;simT=Math.min(Math.max(simT,d.t0),d.t1);
   $('subtitle').textContent='Every scheduled vehicle · '+d.day;
   $('modes').innerHTML=(d.legend||[]).map(([n,c])=>`<div class="r"><span class="dot" style="background:${esc(c)};color:${esc(c)}"></span>${esc(n)}</div>`).join('');
